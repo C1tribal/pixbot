@@ -18,3 +18,16 @@ else:
     from pixbot_linux import NAME       # noqa: F401
     _res = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
     pixbot_linux._FONT_DIRS.append(os.path.join(_res, "fonts"))
+    # Wayland (Hyprland, sway, KDE...): draw on a see-through overlay and ask the desktop
+    # about its windows. PIXBOT_BACKEND=x11 keeps the plain X11 version.
+    if os.environ.get("WAYLAND_DISPLAY") and os.environ.get("PIXBOT_BACKEND", "").lower() != "x11":
+        try:
+            import pixbot_wayland
+            if pixbot_wayland.start():
+                from pixbot_wayland import *    # noqa: F401,F403  (overrides the X11 versions)
+                NAME = "wayland"
+            else:
+                print("pixbot: this Wayland desktop has no layer shell - using X11 mode",
+                      file=sys.stderr)
+        except Exception as e:
+            print(f"pixbot: Wayland mode unavailable ({e!r}) - using X11 mode", file=sys.stderr)

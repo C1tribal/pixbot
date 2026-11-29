@@ -37,7 +37,7 @@ GROUPS["Cursor games"] = ["reach", "grab", "jumparound", "slideunder", "kick", "
                           "propose", "tag", "highfive", "throwball", "hideseek"]
 GROUPS["Reacting to you"] = ["idlevisit", "typealong", "videoreact", "gamereact", "textbox", "hoverpet",
                              "clickstartle", "welcomeback", "fastmouse", "newwindow",
-                             "closewindow", "clipboard", "battery", "greetings", "breakreminder",
+                             "followfocus", "closewindow", "clipboard", "battery", "greetings", "breakreminder",
                              "backspace", "capslock"]
 PRETTY.update({
     "explore": "Hop onto windows & page content", "point": "Point at pictures / thumbnails",
@@ -47,7 +47,8 @@ PRETTY.update({
     "reach": "Reach for the cursor", "grab": "Grab & hang on the cursor", "jumparound": "Jump around the cursor",
     "slideunder": "Slide under the cursor", "kick": "Flying kick (and KO)", "bash": "Head bash (and KO)",
     "chase": "Chase the cursor", "propose": "Propose to the cursor",
-    "newwindow": "Says 'ooh' when you open a window", "closewindow": "Waves bye when you close one",
+    "newwindow": "Says 'ooh' when you open a window",
+    "followfocus": "Comes over to the window you switch to", "closewindow": "Waves bye when you close one",
     "clipboard": "Notices when you copy something", "battery": "Battery low / charging",
     "greetings": "Good morning & lunch time", "breakreminder": "Suggests a break after an hour",
     "backspace": "Facepalms at backspace mashing", "capslock": "Reacts to CAPS LOCK typing",

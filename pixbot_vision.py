@@ -59,6 +59,16 @@ def scan(mon, masks=(), top_clear=70, bottom=None):
     bottom = bottom or b
     if sys.platform == "win32":
         img = ImageGrab.grab(bbox=(l, t, r, bottom), all_screens=True)
+    elif os.environ.get("PIXBOT_WAYLAND") == "1":
+        # Wayland: grim writes the picture to a pipe (stdout), straight into memory - no file
+        import io
+        import subprocess
+        from PIL import Image
+        out = subprocess.run(["grim", "-g", f"{l},{t} {r - l}x{bottom - t}", "-t", "ppm", "-"],
+                             capture_output=True, timeout=3).stdout
+        img = Image.open(io.BytesIO(out))
+        if img.size != (r - l, bottom - t):              # scaled screens: back to desktop pixels
+            img = img.resize((r - l, bottom - t))
     else:   # X11: ask the X server directly (never falls back to a screenshot tool / temp file)
         img = ImageGrab.grab(bbox=(l, t, r, bottom), xdisplay=os.environ.get("DISPLAY", ":0"))
     img = img.convert("RGB")

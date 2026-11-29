@@ -1,3 +1,4 @@
 *.sh text eol=lf
 linux/AppRun text eol=lf
 linux/*.desktop text eol=lf
+linux/arch/PKGBUILD text eol=lf

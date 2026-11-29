@@ -553,6 +553,7 @@ class Pixbot(Acts):
                     if self.vis_miss >= 2:                 # nothing to stand on: drop down
                         self.vis_miss = 0
                         self.fall()
+            self.follow_focus()
             self.context = self.foreground_context()
             self.prev_context = self.context
             # a fullscreen GAME is running -> grab a controller and play along until it closes
@@ -791,6 +792,35 @@ class Pixbot(Acts):
                 self.leap_to(tx, box[1], ("perch", plat))
         elif not box:
             self.focus_seen = None
+
+    def follow_focus(self):
+        """You switched to another window: often he comes over - jumps on top of it if he
+        can, otherwise runs over underneath it."""
+        try:
+            fg = osl.foreground_window()
+        except Exception:
+            return
+        prev = getattr(self, "last_fg", None)
+        self.last_fg = fg
+        if not fg or prev is None or fg == prev:
+            return
+        if (self.plan is not None or self.state not in BASE or not self.support
+                or not self.enabled("followfocus") or random.random() > 0.6):
+            return
+        plats = [p for p in self.platforms if p["hwnd"] == fg and p["x1"] - p["x0"] >= 2 * HALF + 8]
+        if plats:
+            p = random.choice(plats)
+            tx = random.uniform(p["x0"] + HALF, p["x1"] - HALF)
+            if abs(tx - self.x) < 1400:
+                self.leap_to(tx, p["y"], ("land", dict(p)))
+                return
+        r = window_rect(fg)
+        if not r or self.monitor_at((r[0] + r[2]) / 2) != self.mon:
+            return
+        tx = (r[0] + r[2]) / 2
+        if abs(tx - self.x) > 3 * HALF:
+            self.dir = 1 if tx > self.x else -1
+            self.set_state("run", min(3.0, abs(tx - self.x) / 320))
 
     def foreground_context(self):
         """What are you doing right now? -> video / browser / files / code / chat / other"""

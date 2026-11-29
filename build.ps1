@@ -26,7 +26,7 @@ if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed ($LASTEXITCODE)" }
 Write-Host "Built: $PSScriptRoot\dist\Pixbot.exe"
 
 # installer (needs the free Inno Setup 6: https://jrsoftware.org/isinfo.php)
-$version = if ($env:PIXBOT_VERSION) { $env:PIXBOT_VERSION } else { "1.2.0" }
+$version = if ($env:PIXBOT_VERSION) { $env:PIXBOT_VERSION } else { "1.3.0" }
 $iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
           "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($iscc) {

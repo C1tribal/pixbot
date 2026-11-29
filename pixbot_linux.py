@@ -22,6 +22,7 @@ from Xlib import X, XK, display
 from Xlib.protocol import event as xevent
 
 NAME = "linux"
+_WL = None          # set to pixbot_wayland when Pixbot draws on a Wayland overlay instead
 
 _lock = threading.RLock()
 _d = display.Display()
@@ -69,6 +70,8 @@ def _has(ext):
 
 # ---------------- see-through windows ----------------
 def make_overlay(win, key):
+    if _WL:
+        return _WL.make_overlay(win, key)
     win.overrideredirect(True)
     try:
         win.attributes("-topmost", True)
@@ -82,6 +85,8 @@ def overlay_canvas(win, width, height, key):
 
 
 def raise_top(win):
+    if _WL:
+        return
     try:
         win.lift()
     except Exception:
@@ -128,6 +133,9 @@ class ShapedCanvas:
         import tkinter as tk
         self.win, self.w, self.h = win, int(width), int(height)
         self.real = tk.Canvas(win, width=self.w, height=self.h, bg=key, highlightthickness=0, bd=0)
+        self.vw = getattr(win, "_pixbot_vw", None)      # Wayland: drawn on the overlay instead
+        if self.vw is not None and not self.vw.w:
+            self.vw.w, self.vw.h = self.w, self.h
         try:
             from PIL import ImageTk
             self.photo = ImageTk.PhotoImage("RGBA", (self.w, self.h))
@@ -156,6 +164,8 @@ class ShapedCanvas:
         return self.real.pack(*a, **kw)
 
     def bind(self, *a, **kw):
+        if self.vw is not None and len(a) >= 2:
+            self.vw.binds[a[0]] = a[1]                   # the overlay calls these on clicks
         return self.real.bind(*a, **kw)
 
     def delete(self, *tags):
@@ -329,6 +339,9 @@ class ShapedCanvas:
                     dr.pieslice(box, a0, a1, fill=fill, outline=outline, width=lw)
             except Exception:
                 pass
+        if self.vw is not None:
+            _WL.show(self.vw, img)
+            return
         self._show(img)
         self._mask = img.getchannel("A")
         self._reshape()

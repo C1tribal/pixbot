@@ -53,16 +53,25 @@ Download [`Pixbot.exe`](https://github.com/C1tribal/pixbot/releases/latest/downl
 
 **Remove:** untick *Show Pixbot in my app menu* and *Start Pixbot when you log in* in the app, quit Pixbot, then delete the `.AppImage` file and the `~/.config/Pixbot` folder.
 
+**Arch Linux:** you can also install him as a normal package from [`linux/arch/PKGBUILD`](linux/arch/PKGBUILD):
+
+```bash
+git clone https://github.com/C1tribal/pixbot.git && cd pixbot/linux/arch && makepkg -si
+```
+
 Good to know on Linux:
-- Pixbot runs through X11. On a **Wayland** desktop (the default on recent GNOME and KDE) he still walks around, but he can only see and climb windows of X11 apps, and he only notices your mouse when it is over one of those.
+- **Wayland (Hyprland, sway, KDE Plasma and other desktops with "layer shell"):** Pixbot draws himself on a see-through overlay and asks the desktop where its windows are. On **Hyprland** and **sway** he sees your windows, the window you switch to and your mouse. To let him *see the screen* on Wayland, install `grim` (`sudo pacman -S grim`). XWayland must be on (it is by default), because the settings app uses it.
+- **GNOME on Wayland** has no layer shell, so there he runs in X11 mode: he walks around, but only sees X11 apps. Log in with "GNOME on Xorg" for the full experience.
+- On Wayland, apps can't see your keyboard, so the typing reactions (typing along, Backspace, Caps Lock) only work in X11 sessions.
 - He can't hop onto the text box you click into (that one uses a Windows-only feature).
+- Something wrong? Start him with `PIXBOT_BACKEND=x11 ./Pixbot-Linux.AppImage` to force the X11 mode, and tell us in [Issues](../../issues) which desktop you use.
 - If the AppImage won't start, your system may be missing FUSE: on Ubuntu run `sudo apt install libfuse2t64` (22.04: `libfuse2`), or start it with `./Pixbot-Linux.AppImage --appimage-extract-and-run`.
 
 > Downloaded a `pixbot-main.zip` full of `.py` files? That's the source code (from the green **Code** button), not the app. Use the download button above instead.
 
 ## Run from source (no .exe needed)
 
-You need [Python 3.10+](https://www.python.org/downloads/). On Linux also install Tk: `sudo apt install python3-tk` (Debian/Ubuntu) or `sudo dnf install python3-tkinter` (Fedora).
+You need [Python 3.10+](https://www.python.org/downloads/). On Linux also install Tk: `sudo apt install python3-tk` (Debian/Ubuntu), `sudo dnf install python3-tkinter` (Fedora) or `sudo pacman -S tk` (Arch). For Wayland desktops also install PyGObject and gtk-layer-shell, e.g. `sudo pacman -S python-gobject gtk-layer-shell grim`.
 
 ```powershell
 git clone https://github.com/c1tribal/pixbot.git
@@ -79,7 +88,7 @@ Everything is in this repository and you can read every line. In short:
 | | |
 |---|---|
 | **Internet** | Pixbot never connects to the internet. The only time anything opens a web page is when *you* click a button on the Support page. |
-| **Screen** | Every half second he takes a screenshot of the screen he's on, to find edges to stand on. It stays **in memory only**, is never saved to disk and never leaves your PC. You can turn this off: Settings → General → *Let him look at the screen*. |
+| **Screen** | Every half second he takes a screenshot of the screen he's on, to find edges to stand on. It stays **in memory only**, is never saved to disk and never leaves your PC (on Wayland, `grim` hands it over through a pipe, not a file). You can turn this off: Settings → General → *Let him look at the screen*. |
 | **Sound** | He checks whether *something* is playing (so a dance lasts until you pause the music). On Windows he reads the speaker volume level; on Linux he asks PulseAudio/PipeWire (`pactl`) whether any app has a playing stream. No sound is ever recorded. |
 | **Keyboard and mouse** | He only checks *when* you last used the mouse or keyboard and roughly how fast you type (to type along with you). He never records which keys you press, apart from noticing Backspace and Caps Lock for two small reactions. |
 | **Files** | Pixbot writes only his own settings, to `%APPDATA%\Pixbot` on Windows and `~/.config/Pixbot` on Linux. The Windows installer puts `Pixbot.exe` in `%LOCALAPPDATA%\Programs\Pixbot` and adds a desktop and Start-menu shortcut. The Linux AppImage adds an app-menu entry (`~/.local/share/applications/pixbot.desktop` and its icon). That's all. |
@@ -102,11 +111,12 @@ Everything is in this repository and you can read every line. In short:
 | `pixbot_os.py` | Picks the Windows or Linux version of the system helpers below. |
 | `pixbot_win.py` | Windows helpers: screens, windows, mouse position, which keys are held, battery. Read-only. |
 | `pixbot_linux.py` | The same helpers for Linux (X11), plus drawing his see-through windows there. Read-only. |
+| `pixbot_wayland.py` | Wayland (Hyprland, sway, KDE): his see-through overlay, and windows / screens / mouse from the desktop's own IPC. Read-only. |
 | `pixbot_common.py` | Sizes and colours shared by everything. |
 | `pixbot_paint.py` | A tiny drawing helper used by the settings app previews and flying effects. |
 | `pixbot_links.json` | The links on the Support page. |
 | `build.ps1` | Builds `Pixbot.exe` with PyInstaller, and `Pixbot-Installer.exe` if Inno Setup is installed. |
-| `linux/` | The Linux AppImage recipe (`build_appimage.sh`, `AppRun`, `pixbot.desktop`) and the automatic test that runs it on a virtual screen. |
+| `linux/` | The Linux AppImage recipe (`build_appimage.sh`, `AppRun`, `pixbot.desktop`), the Arch package (`arch/PKGBUILD`) and the automatic tests that run it on a virtual X11 screen and a virtual Wayland desktop. |
 | `installer/pixbot.iss` | The installer recipe (Inno Setup): where it installs, the shortcuts, the uninstaller. |
 | `requirements.txt` | The Python packages Pixbot needs: `numpy`, `pillow`, plus `comtypes` and `pycaw` on Windows or `python-xlib` on Linux. |
 
@@ -122,8 +132,9 @@ The result is `dist\Pixbot.exe`, plus `dist\Pixbot-Installer.exe` if you have [I
 On Linux (Ubuntu 22.04 or newer):
 
 ```bash
-sudo apt install python3-tk fonts-dejavu-core
-python3 -m pip install -r requirements.txt pyinstaller
+sudo apt install python3-tk fonts-dejavu-core libgirepository1.0-dev libcairo2-dev \
+  gir1.2-gtk-3.0 gir1.2-gtklayershell-0.1
+python3 -m pip install -r requirements.txt pyinstaller "PyGObject<3.50" pycairo
 bash linux/build_appimage.sh
 ```
 

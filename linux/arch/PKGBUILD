@@ -1,0 +1,28 @@
+# Arch Linux package for Pixbot, built from the source code of a release.
+#   cd linux/arch && makepkg -si        then start "Pixbot" from your app menu (or run: pixbot)
+pkgname=pixbot
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="A tiny pixel robot that lives on your desktop (X11 and Wayland: Hyprland, sway, KDE)"
+arch=('any')
+url="https://github.com/C1tribal/pixbot"
+license=('MIT')
+depends=('python' 'tk' 'python-pillow' 'python-numpy' 'python-xlib' 'python-gobject'
+         'python-cairo' 'gtk3' 'gtk-layer-shell' 'ttf-dejavu')
+optdepends=('grim: lets him see the screen on Wayland (Hyprland, sway)'
+            'libpulse: pactl, so he notices when music or a video plays')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  install -d "$pkgdir/usr/lib/pixbot"
+  install -m644 pixbot*.py pixbot*.pyw pixbot.png pixbot.ico pixbot_links.json "$pkgdir/usr/lib/pixbot/"
+  install -d "$pkgdir/usr/bin"
+  printf '#!/bin/sh\nexec python /usr/lib/pixbot/pixbot.pyw "$@"\n' > "$pkgdir/usr/bin/pixbot"
+  chmod 755 "$pkgdir/usr/bin/pixbot"
+  sed 's/^Exec=.*/Exec=pixbot/' linux/pixbot.desktop | install -Dm644 /dev/stdin \
+    "$pkgdir/usr/share/applications/pixbot.desktop"
+  install -Dm644 pixbot.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/pixbot.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
