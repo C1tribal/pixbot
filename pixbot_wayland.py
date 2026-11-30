@@ -23,9 +23,13 @@ import time
 
 os.environ.setdefault("GDK_BACKEND", "wayland")
 import gi  # noqa: E402
+# pin every GTK piece to version 3 BEFORE importing any of them: otherwise a system that
+# also has GTK 4 (Arch, Fedora...) hands out Gdk 4, which crashes next to Gtk 3
 gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gdk, GLib, Gtk, GtkLayerShell  # noqa: E402
+from gi.repository import Gtk  # noqa: E402  (Gtk first, so Gdk 3 comes with it)
+from gi.repository import Gdk, GLib, GtkLayerShell  # noqa: E402
 import cairo  # noqa: E402
 
 import pixbot_linux  # noqa: E402

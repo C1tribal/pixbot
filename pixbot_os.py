@@ -30,4 +30,7 @@ else:
                 print("pixbot: this Wayland desktop has no layer shell - using X11 mode",
                       file=sys.stderr)
         except Exception as e:
+            import traceback
             print(f"pixbot: Wayland mode unavailable ({e!r}) - using X11 mode", file=sys.stderr)
+            for line in traceback.format_exc().strip().splitlines():
+                print("pixbot:   " + line, file=sys.stderr)
